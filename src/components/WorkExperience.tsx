@@ -1,6 +1,15 @@
 import type { Job } from "../types/resume";
+import { mentionsSkill } from "../lib/skillMatch";
+import { DIMMED_CLASS } from "../lib/highlightStyles";
+import HighlightedText from "./HighlightedText";
 
-export default function WorkExperience({ data }: { data: Job[] }) {
+type WorkExperienceProps = {
+    data: Job[];
+    // Skill to highlight: bullets that mention it are marked, everything else fades
+    highlight?: string | null;
+};
+
+export default function WorkExperience({ data, highlight = null }: WorkExperienceProps) {
     // Group jobs by company
     const groupedJobs: { company: string; jobs: Job[] }[] = [];
     let currentCompany = '';
@@ -35,17 +44,33 @@ export default function WorkExperience({ data }: { data: Job[] }) {
                                 {group.company}
                             </h3>
                             <div className="space-y-4 sm:space-y-6 ml-0 sm:ml-4">
-                                {group.jobs.map((job) => (
-                                    <div key={`${job.role}-${job.period}`} className="border-l-4 border-blue-600 pl-4">
-                                        <h4 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-gray-200">
-                                            {job.role}
-                                        </h4>
-                                        <p className="text-sm text-gray-500 dark:text-gray-400">{job.period}</p>
-                                        <ul className="list-disc list-outside pl-5 mt-2 text-sm sm:text-base text-gray-700 dark:text-gray-300 space-y-1">
-                                            {job.details.map((d) => <li key={d}>{d}</li>)}
-                                        </ul>
-                                    </div>
-                                ))}
+                                {group.jobs.map((job) => {
+                                    const matches = job.details.map((d) => highlight !== null && mentionsSkill(d, highlight));
+                                    // Fade a role with no matches as a whole, rather than each of its bullets
+                                    const isRoleDimmed = highlight !== null && !matches.includes(true);
+                                    return (
+                                        <div
+                                            key={`${job.role}-${job.period}`}
+                                            className={`border-l-4 border-blue-600 pl-4 print:break-inside-avoid ${isRoleDimmed ? DIMMED_CLASS : ''}`}
+                                        >
+                                            <h4 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-gray-200">
+                                                {job.role}
+                                            </h4>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">{job.period}</p>
+                                            <ul className="list-disc list-outside pl-5 mt-2 text-sm sm:text-base text-gray-700 dark:text-gray-300 space-y-1">
+                                                {job.details.map((d, index) => (
+                                                    <li
+                                                        key={d}
+                                                        data-skill-match={matches[index] || undefined}
+                                                        className={highlight !== null && !isRoleDimmed && !matches[index] ? DIMMED_CLASS : undefined}
+                                                    >
+                                                        <HighlightedText text={d} skill={matches[index] ? highlight : null} />
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </div>
                     ))}

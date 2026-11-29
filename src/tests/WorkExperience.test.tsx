@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import WorkExperience from '../components/WorkExperience';
 import type { Job } from '../types/resume';
@@ -167,5 +167,123 @@ describe('WorkExperience Component', () => {
         // Details from other jobs should not appear
         expect(screen.queryByText('Continued work on the CIPA upgrade project')).not.toBeInTheDocument();
         expect(screen.queryByText("Assisted in building an MVP to validate the company's product concept")).not.toBeInTheDocument();
+    });
+
+    it('nests multiple consecutive empty-company roles under the preceding company in order', () => {
+        const multiRoleData: Job[] = [
+            { company: 'Acme Corp', role: 'Senior Engineer', period: '2025 – Present', details: ['Led platform'] },
+            { company: '', role: 'Software Engineer', period: '2023 – 2025', details: ['Built APIs'] },
+            { company: '', role: 'Graduate Engineer', period: '2022 – 2023', details: ['Wrote tests'] },
+            { company: 'Beta Ltd', role: 'Intern', period: '2021', details: ['Prototyped UI'] },
+        ];
+        render(<WorkExperience data={multiRoleData} />);
+
+        const headings = screen.getAllByRole('heading', { level: 3 });
+        expect(headings.map(h => h.textContent)).toEqual(['Acme Corp', 'Beta Ltd']);
+
+        const acmeRoles = within(headings[0].parentElement!).getAllByRole('heading', { level: 4 });
+        expect(acmeRoles.map(h => h.textContent)).toEqual([
+            'Senior Engineer',
+            'Software Engineer',
+            'Graduate Engineer',
+        ]);
+
+        const betaRoles = within(headings[1].parentElement!).getAllByRole('heading', { level: 4 });
+        expect(betaRoles.map(h => h.textContent)).toEqual(['Intern']);
+    });
+
+    it('groups consecutive jobs with the same explicit company name together', () => {
+        const repeatedCompanyData: Job[] = [
+            { company: 'Acme Corp', role: 'Lead Developer', period: '2024 – Present', details: ['Led team'] },
+            { company: 'Acme Corp', role: 'Developer', period: '2022 – 2024', details: ['Shipped features'] },
+        ];
+        render(<WorkExperience data={repeatedCompanyData} />);
+
+        const companyHeadings = screen.getAllByRole('heading', { level: 3 });
+        expect(companyHeadings).toHaveLength(1);
+        expect(companyHeadings[0]).toHaveTextContent('Acme Corp');
+
+        const roles = within(companyHeadings[0].parentElement!).getAllByRole('heading', { level: 4 });
+        expect(roles.map(r => r.textContent)).toEqual(['Lead Developer', 'Developer']);
+    });
+
+    it('creates separate company groups when returning to a previous company', () => {
+        const boomerangData: Job[] = [
+            { company: 'Acme Corp', role: 'Principal Engineer', period: '2025 – Present', details: ['Returned to lead'] },
+            { company: 'Beta Ltd', role: 'Senior Engineer', period: '2023 – 2025', details: ['Worked elsewhere'] },
+            { company: 'Acme Corp', role: 'Engineer', period: '2021 – 2023', details: ['First stint'] },
+        ];
+        render(<WorkExperience data={boomerangData} />);
+
+        const companyHeadings = screen.getAllByRole('heading', { level: 3 });
+        expect(companyHeadings.map(h => h.textContent)).toEqual(['Acme Corp', 'Beta Ltd', 'Acme Corp']);
+
+        expect(within(companyHeadings[0].parentElement!).getByRole('heading', { level: 4 })).toHaveTextContent('Principal Engineer');
+        expect(within(companyHeadings[1].parentElement!).getByRole('heading', { level: 4 })).toHaveTextContent('Senior Engineer');
+        expect(within(companyHeadings[2].parentElement!).getByRole('heading', { level: 4 })).toHaveTextContent('Engineer');
+    });
+
+    it('handles a job with an empty details array gracefully', () => {
+        const { container } = render(
+            <WorkExperience
+                data={[{ company: 'Acme Corp', role: 'Contractor', period: '2024', details: [] }]}
+            />
+        );
+
+        expect(container.querySelector('section#work')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 4, name: 'Contractor' })).toBeInTheDocument();
+        expect(container.querySelectorAll('li')).toHaveLength(0);
+    });
+
+    describe('skill highlighting', () => {
+        const highlightData: Job[] = [
+            {
+                company: 'Acme Corp',
+                role: 'Developer',
+                period: '2024 – Present',
+                details: ['Wrote MongoDB scripts and mongodb fixes', 'Reviewed pull requests', 'Wrote JavaScript tools']
+            },
+            { company: '', role: 'Graduate', period: '2023 – 2024', details: ['Wrote Gherkin tests'] },
+        ];
+
+        const getBullet = (text: string) =>
+            screen.getAllByRole('listitem').find(li => li.textContent === text)!;
+        const getRole = (role: string) => screen.getByRole('heading', { level: 4, name: role }).parentElement!;
+
+        it('marks every mention of the skill in matching bullets', () => {
+            render(<WorkExperience data={highlightData} highlight="MongoDB" />);
+
+            const bullet = getBullet('Wrote MongoDB scripts and mongodb fixes');
+            expect(Array.from(bullet.querySelectorAll('mark')).map(mark => mark.textContent)).toEqual(['MongoDB', 'mongodb']);
+            expect(bullet).toHaveAttribute('data-skill-match', 'true');
+            expect(bullet).not.toHaveClass('opacity-50');
+        });
+
+        it('fades the other bullets in a matching role and whole roles with no matches', () => {
+            render(<WorkExperience data={highlightData} highlight="MongoDB" />);
+
+            expect(getBullet('Reviewed pull requests')).toHaveClass('opacity-50', 'print:opacity-100');
+            expect(getBullet('Reviewed pull requests')).not.toHaveAttribute('data-skill-match');
+            expect(getRole('Developer')).not.toHaveClass('opacity-50');
+
+            // The non-matching role fades as a whole, so its bullets aren't faded twice
+            expect(getRole('Graduate')).toHaveClass('opacity-50');
+            expect(getBullet('Wrote Gherkin tests')).not.toHaveClass('opacity-50');
+        });
+
+        it('matches whole words only', () => {
+            const { container } = render(<WorkExperience data={highlightData} highlight="Java" />);
+
+            expect(container.querySelectorAll('mark')).toHaveLength(0);
+            expect(container.querySelectorAll('[data-skill-match]')).toHaveLength(0);
+        });
+
+        it('renders plain text with nothing faded when no skill is highlighted', () => {
+            const { container } = render(<WorkExperience data={highlightData} highlight={null} />);
+
+            expect(container.querySelectorAll('mark')).toHaveLength(0);
+            expect(container.querySelectorAll('.opacity-50')).toHaveLength(0);
+            expect(container.querySelectorAll('[data-skill-match]')).toHaveLength(0);
+        });
     });
 });

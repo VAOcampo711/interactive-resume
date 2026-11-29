@@ -1,12 +1,23 @@
 import { defineConfig } from 'vitest/config'
+import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import resume from './src/data/resume.json' with { type: 'json' }
+import { injectHeadTags } from './src/lib/seo.ts'
+
+// Fills the <!-- resume-head --> placeholder in index.html with the title, description,
+// link-preview tags and structured data, all generated from resume.json
+const resumeHead = (): Plugin => ({
+    name: 'resume-head',
+    transformIndexHtml: (html) => injectHeadTags(html, resume),
+})
 
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [
         react(),
-        tailwindcss()
+        tailwindcss(),
+        resumeHead()
     ],
     test: {
         globals: true,

@@ -356,5 +356,189 @@ describe('Navbar Component', () => {
             fireEvent.scroll(window, { target: { scrollY: 2000 - window.innerHeight } });
             expect(activeDesktopSection()).toBe('Contact');
         });
+
+        it('does not jump to Contact on a non-scrollable page', () => {
+            mockSectionLayout();
+            Object.defineProperty(document.documentElement, 'scrollHeight', {
+                value: window.innerHeight,
+                configurable: true,
+            });
+            render(<Navbar name="Vince Ocampo" />);
+
+            fireEvent.scroll(window, { target: { scrollY: 0 } });
+            expect(activeDesktopSection()).toBe('Introduction');
+        });
+
+        it('keeps the previous active section when no section matches the scroll position', () => {
+            mockSectionLayout();
+            const { container } = render(<Navbar name="Vince Ocampo" />);
+            setNavHeight(container, 60);
+
+            fireEvent.scroll(window, { target: { scrollY: 300 } });
+            expect(activeDesktopSection()).toBe('Work');
+
+            // Scroll into a gap past all sections on a taller page (not at the bottom)
+            Object.defineProperty(document.documentElement, 'scrollHeight', { value: 5000, configurable: true });
+            fireEvent.scroll(window, { target: { scrollY: 3000 } });
+            expect(activeDesktopSection()).toBe('Work');
+        });
+
+        it('debounces settling while smooth scroll events continue arriving', () => {
+            vi.useFakeTimers();
+            mockSectionLayout();
+            Object.defineProperty(document.documentElement, 'scrollHeight', { value: 2000, configurable: true });
+            render(<Navbar name="Vince Ocampo" />);
+
+            fireEvent.click(screen.getAllByRole('button', { name: 'Projects' })[0]);
+
+            // Intermediate scroll event at 100ms resets the 150ms settle timer
+            act(() => {
+                vi.advanceTimersByTime(100);
+            });
+            fireEvent.scroll(window, { target: { scrollY: 300 } });
+            expect(activeDesktopSection()).toBe('Projects');
+
+            // Still navigating 100ms after the intermediate scroll (200ms total)
+            act(() => {
+                vi.advanceTimersByTime(100);
+            });
+            expect(activeDesktopSection()).toBe('Projects');
+
+            // Settles 150ms after the last scroll event and re-checks current scrollY (Work)
+            act(() => {
+                vi.advanceTimersByTime(60);
+            });
+            expect(activeDesktopSection()).toBe('Work');
+        });
+
+        it('updates highlight and target on rapid consecutive section clicks', () => {
+            vi.useFakeTimers();
+            mockSectionLayout();
+            Object.defineProperty(document.documentElement, 'scrollHeight', { value: 2000, configurable: true });
+            render(<Navbar name="Vince Ocampo" />);
+
+            fireEvent.click(screen.getAllByRole('button', { name: 'Work' })[0]);
+            expect(activeDesktopSection()).toBe('Work');
+
+            act(() => {
+                vi.advanceTimersByTime(50);
+            });
+            fireEvent.click(screen.getAllByRole('button', { name: 'Skills' })[0]);
+            expect(activeDesktopSection()).toBe('Skills');
+
+            // Scroll reaches Skills (900 - 20 = 880) and settles
+            fireEvent.scroll(window, { target: { scrollY: 880 } });
+            act(() => {
+                vi.advanceTimersByTime(200);
+            });
+            expect(activeDesktopSection()).toBe('Skills');
+        });
+
+        it('clamps negative target offsets to zero when scrolling to the first section', () => {
+            vi.useFakeTimers();
+            mockSectionLayout();
+            Object.defineProperty(document.documentElement, 'scrollHeight', { value: 2000, configurable: true });
+            const { container } = render(<Navbar name="Vince Ocampo" />);
+            setNavHeight(container, 60);
+
+            fireEvent.scroll(window, { target: { scrollY: 300 } });
+            expect(activeDesktopSection()).toBe('Work');
+
+            // Introduction is at top 0 -> offsetPosition = -80, clamped target = 0
+            fireEvent.click(screen.getAllByRole('button', { name: 'Introduction' })[0]);
+            fireEvent.scroll(window, { target: { scrollY: 0 } });
+            act(() => {
+                vi.advanceTimersByTime(200);
+            });
+            expect(activeDesktopSection()).toBe('Introduction');
+        });
+    });
+
+    it('calculates absolute scroll position correctly when already scrolled down', () => {
+        mockSectionLayout();
+        const { container } = render(<Navbar name="Vince Ocampo" />);
+        setNavHeight(container, 60);
+
+        fireEvent.scroll(window, { target: { scrollY: 500 } });
+        fireEvent.click(screen.getAllByRole('button', { name: 'Skills' })[0]);
+
+        // Skills top is 900; 900 - 60 - 20 = 820 regardless of current scrollY
+        expect(mockScrollTo).toHaveBeenCalledWith({
+            top: 820,
+            behavior: 'smooth',
+        });
+    });
+
+    it('marks the active section in the mobile menu panel with aria-current and border styling', () => {
+        mockSectionLayout();
+        const { container } = render(<Navbar name="Vince Ocampo" />);
+        setNavHeight(container, 60);
+
+        fireEvent.scroll(window, { target: { scrollY: 300 } });
+        fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+
+        const mobilePanel = container.querySelector('#mobile-nav-menu')!;
+        const workButton = Array.from(mobilePanel.querySelectorAll('button'))
+            .find((btn) => btn.textContent === 'Work')!;
+        const introButton = Array.from(mobilePanel.querySelectorAll('button'))
+            .find((btn) => btn.textContent === 'Introduction')!;
+
+        expect(workButton).toHaveAttribute('aria-current', 'true');
+        expect(workButton).toHaveClass('border-r-4', 'border-blue-600');
+        expect(introButton).not.toHaveAttribute('aria-current');
+        expect(introButton).not.toHaveClass('border-r-4');
+    });
+
+    it('hides nav and mobile backdrop when printing', () => {
+        const { container } = render(<Navbar name="Vince Ocampo" />);
+        expect(container.querySelector('nav')).toHaveClass('print:hidden');
+
+        fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+        expect(container.querySelector('.fixed.inset-0')).toHaveClass('print:hidden');
+    });
+
+    it('cleans up body scroll lock, event listeners, and pending timers on unmount', () => {
+        vi.useFakeTimers();
+        const removeDocListener = vi.spyOn(document, 'removeEventListener');
+        const removeWinListener = vi.spyOn(window, 'removeEventListener');
+        const clearTimeoutSpy = vi.spyOn(window, 'clearTimeout');
+
+        const { unmount } = render(<Navbar name="Vince Ocampo" />);
+
+        fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+        expect(document.body.style.overflow).toBe('hidden');
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Work' })[0]);
+
+        // Re-open menu right before unmount so body scroll lock is active
+        fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+        expect(document.body.style.overflow).toBe('hidden');
+
+        unmount();
+
+        expect(document.body.style.overflow).toBe('');
+        expect(removeDocListener).toHaveBeenCalledWith('keydown', expect.any(Function));
+        expect(removeWinListener).toHaveBeenCalledWith('scroll', expect.any(Function));
+        expect(clearTimeoutSpy).toHaveBeenCalled();
+    });
+
+    it('renders actions such as the theme toggle in the bar, outside the mobile menu', () => {
+        const { container } = render(
+            <Navbar name="Vince Ocampo" actions={<button type="button">Dark mode</button>} />
+        );
+
+        const action = screen.getByRole('button', { name: 'Dark mode' });
+        expect(container.querySelector('nav')).toContainElement(action);
+
+        fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+        expect(container.querySelector('#mobile-nav-menu')).not.toContainElement(action);
+        // A spacer the same width as the actions keeps the desktop links centred
+        expect(container.querySelector('.hidden.md\\:block.w-10')).toBeInTheDocument();
+    });
+
+    it('leaves out the spacer when there are no actions', () => {
+        const { container } = render(<Navbar name="Vince Ocampo" />);
+
+        expect(container.querySelector('.hidden.md\\:block.w-10')).not.toBeInTheDocument();
     });
 });

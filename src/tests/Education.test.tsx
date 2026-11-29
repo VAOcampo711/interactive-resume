@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import Education from '../components/Education';
 import type { EducationEntry } from '../types/resume';
@@ -127,5 +127,31 @@ describe('Education Component', () => {
         // Each institution card has responsive padding
         const cards = container.querySelectorAll('.rounded-2xl');
         cards.forEach(card => expect(card).toHaveClass('p-4', 'sm:p-6'));
+    });
+
+    it('merges non-consecutive entries from the same institution into one card in first-seen order', () => {
+        const interleavedData: EducationEntry[] = [
+            { institution: 'University of Auckland', degree: 'BSc Computer Science', year: '2018 – 2021' },
+            { institution: 'Mission Ready', degree: 'Level 5 Certificate', year: '2022' },
+            { institution: 'University of Auckland', degree: 'PGDip Computer Science', year: '2023' },
+        ];
+        const { container } = render(<Education data={interleavedData} />);
+
+        expect(container.querySelector('section#education')).toBeInTheDocument();
+
+        const institutionHeadings = screen.getAllByRole('heading', { level: 3 });
+        expect(institutionHeadings.map(h => h.textContent)).toEqual([
+            'University of Auckland',
+            'Mission Ready',
+        ]);
+
+        const uoaDegrees = within(institutionHeadings[0].parentElement!).getAllByRole('heading', { level: 4 });
+        expect(uoaDegrees.map(d => d.textContent)).toEqual([
+            'BSc Computer Science',
+            'PGDip Computer Science',
+        ]);
+
+        const mrDegrees = within(institutionHeadings[1].parentElement!).getAllByRole('heading', { level: 4 });
+        expect(mrDegrees.map(d => d.textContent)).toEqual(['Level 5 Certificate']);
     });
 });

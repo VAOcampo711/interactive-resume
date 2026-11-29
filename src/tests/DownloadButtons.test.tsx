@@ -1,6 +1,10 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
 import DownloadButtons from '../components/DownloadButtons';
+import { CV_FILES } from '../data/cvFiles';
+import { trackCvDownload } from '../lib/analytics';
+
+vi.mock('../lib/analytics', () => ({ trackCvDownload: vi.fn() }));
 
 // Files actually present in public/assets/cv (keys are paths relative to this file)
 const cvFiles = Object.keys(import.meta.glob('../../public/assets/cv/*'))
@@ -21,7 +25,7 @@ describe('DownloadButtons Component', () => {
         render(<DownloadButtons />);
 
         const link = screen.getByRole('link', { name: /download pdf/i });
-        expect(link).toHaveAttribute('href', '/assets/cv/Vince_Ocampo_CV.pdf');
+        expect(link).toHaveAttribute('href', CV_FILES.pdf);
         expect(link).toHaveAttribute('download');
     });
 
@@ -30,7 +34,7 @@ describe('DownloadButtons Component', () => {
         render(<DownloadButtons />);
 
         const link = screen.getByRole('link', { name: /download word/i });
-        expect(link).toHaveAttribute('href', '/assets/cv/Vince_Ocampo_CV.docx');
+        expect(link).toHaveAttribute('href', CV_FILES.docx);
         expect(link).toHaveAttribute('download');
     });
 
@@ -99,5 +103,20 @@ describe('DownloadButtons Component', () => {
         expect(wordLink).toHaveClass('dark:hover:bg-gray-800');
         expect(wordLink).toHaveClass('dark:text-gray-200');
         expect(wordLink).toHaveClass('dark:border-gray-700');
+    });
+
+    // Test Case 9: Downloads are tracked by format
+    it('tracks which CV format is downloaded', () => {
+        // jsdom can't follow links, so stop the clicks from trying
+        const preventNavigation = (event: MouseEvent) => event.preventDefault();
+        document.addEventListener('click', preventNavigation);
+        render(<DownloadButtons />);
+
+        fireEvent.click(screen.getByRole('link', { name: /download pdf/i }));
+        expect(trackCvDownload).toHaveBeenLastCalledWith('pdf', 'contact');
+
+        fireEvent.click(screen.getByRole('link', { name: /download word/i }));
+        expect(trackCvDownload).toHaveBeenLastCalledWith('docx', 'contact');
+        document.removeEventListener('click', preventNavigation);
     });
 });
