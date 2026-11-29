@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { Menu, X } from 'lucide-react';
+import { scrollBehavior } from '../lib/motion';
 
 const sections = ["introduction", "work", "education", "skills", "projects", "contact"] as const;
 type SectionId = (typeof sections)[number];
@@ -37,7 +38,13 @@ const getActiveSection = (navbarHeight: number): SectionId | undefined => {
     });
 };
 
-export default function Navbar({ name }: { name: string }) {
+type NavbarProps = {
+    name: string;
+    // Controls shown at the right of the bar on every screen size, such as the theme toggle
+    actions?: ReactNode;
+};
+
+export default function Navbar({ name, actions }: NavbarProps) {
     const [activeSection, setActiveSection] = useState<SectionId>("introduction");
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const navRef = useRef<HTMLElement>(null);
@@ -88,10 +95,9 @@ export default function Navbar({ name }: { name: string }) {
             isNavigatingRef.current = true;
             settleNavigation();
 
-            const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
             window.scrollTo({
                 top: offsetPosition,
-                behavior: prefersReducedMotion ? 'auto' : 'smooth'
+                behavior: scrollBehavior()
             });
         }
     };
@@ -155,37 +161,43 @@ export default function Navbar({ name }: { name: string }) {
                 className="sticky top-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur shadow z-50 print:hidden"
             >
                 <div className="w-full max-w-5xl mx-auto px-4 sm:px-6">
-                    {/* Desktop Navigation */}
-                    <div className="hidden md:block py-3">
-                        <ul className="flex gap-6 justify-center items-center">
-                            {sections.map((s) => (
-                                <li key={s}>
-                                    <button
-                                        type="button"
-                                        onClick={() => scrollToSection(s)}
-                                        aria-current={activeSection === s ? 'true' : undefined}
-                                        className={`font-medium px-3 py-2 text-base transition-colors duration-200 rounded ${
-                                            activeSection === s
-                                                ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400'
-                                                : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                        }`}
-                                    >
-                                        {sectionDisplayNames[s]}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                    <div className="flex items-center gap-2 py-3">
+                        {/* Same width as the actions on the right, so the desktop links stay centred */}
+                        {actions && <div className="hidden md:block w-10 shrink-0" />}
 
-                    {/* Mobile Navigation */}
-                    <div className="md:hidden py-3 flex justify-between items-center">
-                        <span className="text-lg font-bold text-gray-900 dark:text-white">
+                        {/* Desktop Navigation */}
+                        <div className="hidden md:block flex-1">
+                            <ul className="flex gap-3 lg:gap-6 justify-center items-center">
+                                {sections.map((s) => (
+                                    <li key={s}>
+                                        <button
+                                            type="button"
+                                            onClick={() => scrollToSection(s)}
+                                            aria-current={activeSection === s ? 'true' : undefined}
+                                            className={`font-medium px-3 py-2 text-base transition-colors duration-200 rounded ${
+                                                activeSection === s
+                                                    ? 'text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400'
+                                                    : 'text-gray-700 dark:text-gray-200 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-gray-800'
+                                            }`}
+                                        >
+                                            {sectionDisplayNames[s]}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Mobile Navigation */}
+                        <span className="md:hidden flex-1 text-lg font-bold text-gray-900 dark:text-white">
                             {name}
                         </span>
+
+                        {actions}
+
                         <button
                             type="button"
                             onClick={() => setIsMobileMenuOpen((open) => !open)}
-                            className="p-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                            className="md:hidden p-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                             aria-label="Toggle navigation menu"
                             aria-expanded={isMobileMenuOpen}
                             aria-controls="mobile-nav-menu"

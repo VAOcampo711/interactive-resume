@@ -2,9 +2,19 @@
 import { describe, it, expect } from 'vitest';
 import resume from '../data/resume.json';
 import type { Resume } from '../types/resume';
+import indexHtml from '../../index.html?raw';
+import { injectHeadTags } from '../lib/seo';
+import { THEME_STORAGE_KEY } from '../hooks/useTheme';
 
 // Checks the real content in resume.json — component tests use their own fixtures
 const data: Resume = resume;
+const publicFiles = Object.keys(import.meta.glob('../../public/*'))
+    .map(path => path.split('/').pop());
+// Every file under public/, as the path the site serves it at ("/assets/cv/x.pdf")
+const servedFiles = Object.keys(import.meta.glob('../../public/**/*'))
+    .map(path => path.replace('../../public', ''));
+// index.html as the build serves it, with the head tags generated from resume.json
+const builtHtml = injectHeadTags(indexHtml, data);
 
 const isFilled = (value: string) => value.trim().length > 0;
 
@@ -19,9 +29,18 @@ const isHttpsUrl = (value: string) => {
 const duplicates = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);
 
 describe('resume.json content', () => {
-    it('has a name and tagline', () => {
+    it('has a name, headline and summary', () => {
         expect(isFilled(data.introduction.name)).toBe(true);
-        expect(isFilled(data.introduction.tagline)).toBe(true);
+        expect(isFilled(data.introduction.headline)).toBe(true);
+        expect(isFilled(data.introduction.summary)).toBe(true);
+    });
+
+    it('has the live site URL and a description short enough for search results', () => {
+        expect(isHttpsUrl(data.site.url), 'bad site URL').toBe(true);
+        expect(data.site.url.endsWith('/'), 'site URL should end with /').toBe(true);
+        expect(isFilled(data.site.description)).toBe(true);
+        // Search engines cut descriptions off at around 160 characters
+        expect(`${data.introduction.name} – ${data.site.description}`.length).toBeLessThanOrEqual(160);
     });
 
     it('has at least one entry in every section', () => {
@@ -60,14 +79,30 @@ describe('resume.json content', () => {
         });
     });
 
-    it('has a title, description and valid GitHub link for every project', () => {
+    it('has a title, description and valid links for every project', () => {
         data.projects.forEach(project => {
             expect(isFilled(project.title)).toBe(true);
             expect(isFilled(project.description), `description missing for ${project.title}`).toBe(true);
             if (project.github !== undefined) {
                 expect(isHttpsUrl(project.github), `bad GitHub link for ${project.title}`).toBe(true);
             }
+            if (project.demo !== undefined) {
+                expect(isHttpsUrl(project.demo), `bad demo link for ${project.title}`).toBe(true);
+            }
         });
+    });
+
+    it('lists filled-in, unique tech for projects that have it', () => {
+        data.projects.forEach(project => {
+            (project.tech ?? []).forEach(tech => expect(isFilled(tech), `blank tech in ${project.title}`).toBe(true));
+            expect(duplicates(project.tech ?? []), project.title).toEqual([]);
+        });
+    });
+
+    it('only uses project images that exist in public/', () => {
+        data.projects
+            .filter(project => project.image !== undefined)
+            .forEach(project => expect(servedFiles, `missing image for ${project.title}`).toContain(project.image));
     });
 
     it('has valid contact details', () => {
@@ -93,5 +128,33 @@ describe('resume.json content', () => {
             const degrees = data.education.filter(e => e.institution === institution).map(e => e.degree);
             expect(duplicates(degrees), institution).toEqual([]);
         });
+    });
+
+    it('generates the index.html title and metadata from the resume name', () => {
+        const name = data.introduction.name;
+        const titleMatch = builtHtml.match(/<title>([^<]+)<\/title>/);
+        const ogTitleMatch = builtHtml.match(/<meta\s+property="og:title"\s+content="([^"]+)"/);
+        const descMatch = builtHtml.match(/<meta\s+name="description"\s+content="([^"]+)"/);
+        const ogImageAltMatch = builtHtml.match(/<meta\s+property="og:image:alt"\s+content="([^"]+)"/);
+
+        expect(titleMatch?.[1]).toContain(name);
+        expect(ogTitleMatch?.[1]).toContain(name);
+        expect(descMatch?.[1]).toContain(name);
+        expect(ogImageAltMatch?.[1]).toContain(name);
+    });
+
+    it('references favicon and Open Graph image assets that exist in public/', () => {
+        const faviconMatch = builtHtml.match(/<link\s+rel="icon"[^>]*href="\/([^"]+)"/);
+        const ogImageMatch = builtHtml.match(/<meta\s+property="og:image"\s+content="https?:\/\/[^/]+\/([^"]+)"/);
+
+        expect(faviconMatch?.[1]).toBeDefined();
+        expect(publicFiles).toContain(faviconMatch?.[1]);
+
+        expect(ogImageMatch?.[1]).toBeDefined();
+        expect(publicFiles).toContain(ogImageMatch?.[1]);
+    });
+
+    it('sets the theme before first paint using the same storage key as useTheme', () => {
+        expect(indexHtml).toContain(`localStorage.getItem('${THEME_STORAGE_KEY}')`);
     });
 });

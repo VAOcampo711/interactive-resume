@@ -4,14 +4,17 @@ A modern, responsive resume website built with React, TypeScript, and Tailwind C
 
 ## Features
 
+- **Skill Highlighter** - Select a skill to highlight the work experience and projects that mention it, then step through the matches. The URL (`?skill=React`) shares that view
 - **Responsive Design** - Mobile-first layout that scales across mobile, tablet, and desktop
-- **Dark Mode** - Follows your system's light/dark setting
+- **Dark Mode** - Follows your system's light/dark setting, with a toggle that remembers your choice
 - **Smooth Navigation** - Sticky navbar with smooth scrolling and highlighting of the section you're viewing
 - **Mobile Menu** - Hamburger menu that closes when you pick a section or tap outside it
-- **Downloadable CV** - PDF and Word versions available from the Contact section
-- **Data-Driven** - All content lives in a single JSON file, type-checked at build time
+- **Downloadable CV** - PDF and Word versions, from the intro section and the Contact section
+- **Copyable Contact Details** - Email and mobile shown in full, with copy buttons
+- **Print-Friendly** - Printing or saving as PDF gives a clean, light CV without the navigation and buttons
+- **Data-Driven** - All content lives in a single JSON file, type-checked at build time. The page title, link previews and search-engine data are generated from it
 - **Fast Performance** - Built with Vite for fast development and builds
-- **Accessible** - Semantic sections and headings, plus a labelled menu toggle
+- **Accessible** - Semantic sections and headings, a skip link, visible focus outlines and labelled controls
 
 ## Live Demo
 
@@ -21,6 +24,7 @@ A modern, responsive resume website built with React, TypeScript, and Tailwind C
 
 - **Frontend**: React, TypeScript (`tsc` is TypeScript 7, see [CLAUDE.md](CLAUDE.md) for why TypeScript 6 is also installed)
 - **Styling**: Tailwind CSS
+- **Analytics**: Vercel Web Analytics
 - **Icons**: Lucide
 - **Build Tool**: Vite
 - **Testing**: Vitest, React Testing Library
@@ -40,20 +44,34 @@ public/
 src/
 ├── components/          # React components
 │   ├── Contact.tsx     # Contact information section
+│   ├── CopyButton.tsx  # Copy-to-clipboard button for contact details
 │   ├── DownloadButtons.tsx # CV download links
 │   ├── Education.tsx   # Education section
+│   ├── HighlightedText.tsx # Marks mentions of the selected skill
 │   ├── Introduction.tsx # Hero/intro section
 │   ├── Navbar.tsx      # Navigation bar
 │   ├── Projects.tsx    # Projects showcase
+│   ├── SkillHighlightBar.tsx # Floating bar while a skill is highlighted
 │   ├── Skills.tsx      # Technical skills
+│   ├── ThemeToggle.tsx # Light/dark mode toggle
 │   └── WorkExperience.tsx # Work history
 ├── data/
+│   ├── cvFiles.ts      # Paths of the downloadable CVs
 │   └── resume.json     # Resume data
+├── hooks/
+│   ├── useSelectedSkill.ts # Highlighted skill, kept in the URL
+│   └── useTheme.ts     # Saved or system theme
+├── lib/
+│   ├── analytics.ts    # CV download events
+│   ├── highlightStyles.ts # Shared classes for highlighted and faded content
+│   ├── motion.ts       # Reduced-motion check for scrolling
+│   ├── seo.ts          # Head tags and structured data from resume.json
+│   └── skillMatch.ts   # Whole-word skill matching
 ├── tests/              # Component tests + resume.json content checks
 ├── types/
 │   └── resume.ts       # TypeScript type definitions
 ├── App.tsx            # Main app component
-├── index.css          # Tailwind import and global base styles
+├── index.css          # Tailwind import, dark mode variant, base and print styles
 ├── main.tsx           # App entry point
 └── setupTests.ts      # Test setup (jest-dom matchers)
 ```
@@ -106,9 +124,14 @@ Edit the `src/data/resume.json` file to customize with your information:
 
 ```json
 {
+  "site": {
+    "url": "https://your-site.vercel.app/",
+    "description": "One-sentence description for search results and link previews"
+  },
   "introduction": {
     "name": "Your Name",
-    "tagline": "Your professional tagline"
+    "headline": "Your Role",
+    "summary": "A short paragraph about you"
   },
   "workExperience": [
     {
@@ -135,7 +158,10 @@ Edit the `src/data/resume.json` file to customize with your information:
     {
       "title": "Project Name",
       "description": "Project description",
-      "github": "https://github.com/username/repo"
+      "tech": ["React", "TypeScript"],
+      "github": "https://github.com/username/repo",
+      "demo": "https://project.example.com",
+      "image": "/assets/projects/screenshot.png"
     }
   ],
   "contact": {
@@ -151,18 +177,26 @@ A few things to know when editing it:
 
 - **Multiple roles at one company**: leave `company` as `""` on the roles that follow. They are grouped under the company of the role above, so the first entry must have a company.
 - **Education** entries are grouped by `institution` automatically.
-- **`github`** is optional on projects and contact.
+- **`github`** is optional on projects and contact. **`tech`**, **`demo`** and **`image`** are optional on projects; `image` is a path to a file in `public/`.
+- **Skill highlighter**: a skill can be selected when it's mentioned, as a whole word, in a work bullet, a project description or a project's `tech` list. Other skills show as plain badges. To make one selectable, mention it in a bullet or add it to a project's `tech`.
+- **`site.description`** plus your name has to fit in 160 characters, which is roughly where search engines cut descriptions off.
 - **Checked automatically**:
   - `npm run build` fails if a field is misspelled, missing or the wrong type.
-  - `src/tests/resumeData.test.ts` fails on blank values, invalid links or email, and duplicate entries.
+  - `src/tests/resumeData.test.ts` fails on blank values, invalid links or email, duplicate entries, and project images that don't exist.
 
 ### Add Resume Files
 
-Place your CV files in `public/assets/cv/`. The download links in `src/components/DownloadButtons.tsx` point to `Vince_Ocampo_CV.pdf` and `Vince_Ocampo_CV.docx`, so update them if you rename the files. A test fails if a link points to a file that doesn't exist.
+Place your CV files in `public/assets/cv/`. The download links point to the paths in `src/data/cvFiles.ts` (`Vince_Ocampo_CV.pdf` and `Vince_Ocampo_CV.docx`), so update them if you rename the files. A test fails if a link points to a file that doesn't exist.
 
 ### Page Title and Link Previews
 
-The page title, description and link-preview (Open Graph) tags are in `index.html`, and the preview image is `public/og-image.png`. Update them along with the name or tagline so shared links describe the current CV.
+The page title, description, canonical link, link-preview (Open Graph) tags and schema.org `Person` data are generated from `resume.json` at build time. The `resume-head` plugin in `vite.config.ts` puts them where `index.html` has `<!-- resume-head -->`, so don't add them to `index.html` by hand.
+
+The preview image, `public/og-image.png`, is drawn by hand. Update it when you change the name or headline.
+
+### Analytics
+
+`<Analytics />` in `App.tsx` records page views in production. Turn on Web Analytics for the project in the Vercel dashboard, then redeploy. CV downloads are also sent as a `CV download` custom event, but Vercel only records custom events on Pro and Enterprise plans.
 
 ### Customize Styling
 

@@ -1,7 +1,12 @@
 {
+  "site": {
+    "url": "https://interactive-resume-jade.vercel.app/",
+    "description": "Software developer working on government registry platforms with Java, Groovy, MongoDB, React and TypeScript."
+  },
   "introduction": {
     "name": "Vince Ocampo",
-    "tagline": "Software developer working on government registry platforms, with experience across the full delivery lifecycle, from developing new services and running major platform upgrades to release coordination and production support. Skilled in Java and Groovy development, resolving live data issues using MongoDB aggregation scripting and maintaining automated test suites with Cucumber/Gherkin, alongside building full-stack web applications with React, TypeScript and Node-based tooling. Comfortable owning release cycles end-to-end in Agile teams, from UAT through production go-live, with a collaborative, detail-driven approach to problem-solving."
+    "headline": "Software Developer",
+    "summary": "Software developer working on government registry platforms, with experience across the full delivery lifecycle, from developing new services and running major platform upgrades to release coordination and production support. Skilled in Java and Groovy development, resolving live data issues using MongoDB aggregation scripting and maintaining automated test suites with Cucumber/Gherkin, alongside building full-stack web applications with React, TypeScript and Node-based tooling. Comfortable owning release cycles end-to-end in Agile teams, from UAT through production go-live, with a collaborative, detail-driven approach to problem-solving."
   },
   "workExperience": [
     {
@@ -98,7 +103,8 @@
   "projects": [
     {
       "title": "Interactive Resume",
-      "description": "This website!",
+      "description": "The site you're on: a React and TypeScript resume driven by one JSON file that's type-checked at build time and validated by tests. The page title, link previews and search-engine data are generated from the same file. CI runs linting, tests with a 95% coverage gate, a dependency audit and the build on every push, and Vercel deploys from master.",
+      "tech": ["React", "TypeScript", "Tailwind", "Vite", "Vitest", "GitHub Actions"],
       "github": "https://github.com/VAOcampo711/interactive-resume"
     }
   ],

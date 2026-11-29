@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import Projects from '../components/Projects';
 import type { Project } from '../types/resume';
@@ -128,5 +128,120 @@ describe('Projects Component', () => {
 
         expect(screen.queryByText('E-commerce Platform')).not.toBeInTheDocument();
         expect(screen.queryByText('Data Analysis Tool')).not.toBeInTheDocument();
+    });
+
+    it('renders section with id="projects" and scopes GitHub links to their own project cards', () => {
+        const { container } = render(<Projects data={mockProjectsData} />);
+
+        expect(container.querySelector('section#projects')).toBeInTheDocument();
+
+        const interactiveCard = screen.getByRole('heading', { level: 3, name: 'Interactive Resume' }).parentElement!;
+        expect(within(interactiveCard).getByRole('link')).toHaveAttribute(
+            'href',
+            'https://github.com/VAOcampo711/interactive-resume'
+        );
+
+        const noGithubCard = screen.getByRole('heading', { level: 3, name: 'Data Analysis Tool' }).parentElement!;
+        expect(within(noGithubCard).queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('does not render GitHub link when github is an empty string', () => {
+        render(
+            <Projects
+                data={[{ title: 'Internal Tool', description: 'Private project', github: '' }]}
+            />
+        );
+
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    describe('tech, demo links and images', () => {
+        const richProject: Project = {
+            title: 'Portfolio',
+            description: 'A site built with React',
+            tech: ['React', 'TypeScript', 'GitHub Actions'],
+            github: 'https://github.com/jane/portfolio',
+            demo: 'https://jane.example.com',
+            image: '/assets/projects/portfolio.png',
+        };
+
+        it('lists the tech used as tags', () => {
+            render(<Projects data={[richProject]} />);
+
+            const techList = screen.getByRole('list', { name: 'Built with' });
+            expect(within(techList).getAllByRole('listitem').map(li => li.textContent)).toEqual([
+                'React',
+                'TypeScript',
+                'GitHub Actions',
+            ]);
+        });
+
+        it('leaves out the tech list when there is none', () => {
+            render(<Projects data={[{ ...richProject, tech: [] }, { title: 'Other', description: 'No tech' }]} />);
+
+            expect(screen.queryByRole('list', { name: 'Built with' })).not.toBeInTheDocument();
+        });
+
+        it('links to the live site before GitHub, with accessible names and printed addresses', () => {
+            render(<Projects data={[richProject]} />);
+
+            const links = screen.getAllByRole('link');
+            expect(links.map(link => link.textContent)).toEqual(['Live site: Portfolio', 'View on GitHub: Portfolio']);
+            expect(links[0]).toHaveAttribute('href', 'https://jane.example.com');
+            expect(links[0]).toHaveAttribute('target', '_blank');
+            expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
+            expect(links[0]).toHaveAccessibleName('Live site: Portfolio');
+            links.forEach(link => expect(link).toHaveClass('print-url'));
+        });
+
+        it('shows a lazily loaded screenshot when the project has an image', () => {
+            render(<Projects data={[richProject, { title: 'Other', description: 'No image' }]} />);
+
+            const images = screen.getAllByRole('img');
+            expect(images).toHaveLength(1);
+            expect(images[0]).toHaveAttribute('src', '/assets/projects/portfolio.png');
+            expect(images[0]).toHaveAttribute('alt', 'Screenshot of Portfolio');
+            expect(images[0]).toHaveAttribute('loading', 'lazy');
+        });
+    });
+
+    describe('skill highlighting', () => {
+        const projects: Project[] = [
+            { title: 'Portfolio', description: 'Built with React', tech: ['React', 'GitHub Actions'] },
+            { title: 'Scripts', description: 'Python tooling', tech: ['Python'] },
+        ];
+        const getCard = (title: string) => screen.getByRole('heading', { level: 3, name: title }).parentElement!;
+
+        it('outlines and marks matching projects and fades the rest', () => {
+            render(<Projects data={projects} highlight="React" />);
+
+            const portfolio = getCard('Portfolio');
+            expect(portfolio).toHaveAttribute('data-skill-match', 'true');
+            expect(portfolio).toHaveClass('ring-2');
+            expect(Array.from(portfolio.querySelectorAll('mark')).map(mark => mark.textContent)).toEqual(['React']);
+            expect(within(portfolio).getByText('React', { selector: 'li' })).toHaveClass('bg-yellow-200');
+            expect(within(portfolio).getByText('GitHub Actions', { selector: 'li' })).not.toHaveClass('bg-yellow-200');
+
+            const scripts = getCard('Scripts');
+            expect(scripts).not.toHaveAttribute('data-skill-match');
+            expect(scripts).toHaveClass('opacity-50', 'print:opacity-100');
+        });
+
+        it('matches a project through its tech list alone', () => {
+            render(<Projects data={projects} highlight="GitHub" />);
+
+            expect(getCard('Portfolio')).toHaveAttribute('data-skill-match', 'true');
+            expect(within(getCard('Portfolio')).getByText('GitHub Actions', { selector: 'li' })).toHaveClass('bg-yellow-200');
+            expect(getCard('Portfolio').querySelector('mark')).not.toBeInTheDocument();
+        });
+
+        it('neither outlines nor fades anything when no skill is highlighted', () => {
+            render(<Projects data={projects} />);
+
+            [getCard('Portfolio'), getCard('Scripts')].forEach(card => {
+                expect(card).not.toHaveClass('ring-2');
+                expect(card).not.toHaveClass('opacity-50');
+            });
+        });
     });
 });
