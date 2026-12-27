@@ -20,6 +20,13 @@ const parseMonth = (text: string): number | null => {
     return month === -1 ? null : Number(match[2]) * 12 + month;
 };
 
+// UTC+14 is the earliest timezone to enter a new month, so a role that started today in
+// New Zealand isn't treated as in the future by a visitor or CI runner still on yesterday's date.
+const latestMonthOnEarth = (now: Date) => {
+    const utcPlus14 = new Date(now.getTime() + 14 * 60 * 60 * 1000);
+    return utcPlus14.getUTCFullYear() * 12 + utcPlus14.getUTCMonth();
+};
+
 // The months a period covers, or null when it isn't "Mon YYYY – Mon YYYY" or "Mon YYYY – Present"
 export function parsePeriod(period: string, now: Date): MonthRange | null {
     const parts = period.split(/[–—-]/).map((part) => part.trim());
@@ -27,11 +34,18 @@ export function parsePeriod(period: string, now: Date): MonthRange | null {
         return null;
     }
     const start = parseMonth(parts[0]);
-    const end = /^present$/i.test(parts[1]) ? now.getFullYear() * 12 + now.getMonth() : parseMonth(parts[1]);
-    if (start === null || end === null || end < start) {
+    if (start === null) {
         return null;
     }
-    return { start, end };
+    if (/^present$/i.test(parts[1])) {
+        if (start > latestMonthOnEarth(now)) {
+            return null;
+        }
+        const current = now.getFullYear() * 12 + now.getMonth();
+        return { start, end: Math.max(start, current) };
+    }
+    const end = parseMonth(parts[1]);
+    return end === null || end < start ? null : { start, end };
 }
 
 export const monthsInPeriod = (period: string, now: Date): number | null => {
@@ -64,6 +78,9 @@ const count = (n: number, one: string, many: string) => {
 
 // 46 -> { short: "3 yrs 10 mos", long: "3 years 10 months" }
 export function formatDuration(months: number) {
+    if (months <= 0) {
+        return { short: '0 mos', long: '0 months' };
+    }
     const years = Math.floor(months / 12);
     const rest = months % 12;
     const join = (...parts: string[]) => parts.filter(Boolean).join(' ');

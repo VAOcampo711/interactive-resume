@@ -17,11 +17,12 @@ export default function WorkExperience({ data, highlight = null }: Readonly<Work
     let currentGroup: Job[] = [];
 
     data.forEach((job) => {
-        if (job.company && job.company !== currentCompany) {
+        const company = job.company.trim();
+        if (company && company !== currentCompany) {
             if (currentGroup.length > 0) {
                 groupedJobs.push({ company: currentCompany, jobs: currentGroup });
             }
-            currentCompany = job.company;
+            currentCompany = company;
             currentGroup = [job];
         } else {
             currentGroup.push(job);
@@ -56,7 +57,7 @@ export default function WorkExperience({ data, highlight = null }: Readonly<Work
                                     // Pulled up towards the heading, against the group's spacing
                                     <p className="-mt-2 sm:-mt-4 text-sm text-gray-500 dark:text-gray-400">
                                         <span aria-hidden="true">{companyTotal.short} in total</span>
-                                        <span className="sr-only">{companyTotal.long} in total</span>
+                                        <span className="sr-only select-none">{companyTotal.long} in total</span>
                                     </p>
                                 )}
                                 <div className="space-y-4 sm:space-y-6 ml-0 sm:ml-4">
@@ -79,7 +80,7 @@ export default function WorkExperience({ data, highlight = null }: Readonly<Work
                                                     {roleDuration && (
                                                         <>
                                                             <span aria-hidden="true"> · {roleDuration.short}</span>
-                                                            <span className="sr-only">, {roleDuration.long}</span>
+                                                            <span className="sr-only select-none">, {roleDuration.long}</span>
                                                         </>
                                                     )}
                                                 </p>

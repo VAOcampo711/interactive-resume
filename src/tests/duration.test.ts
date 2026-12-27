@@ -14,6 +14,12 @@ describe('parsePeriod', () => {
         expect(parsePeriod('Sep 2025 – present', now)).toEqual({ start: 2025 * 12 + 8, end: 2026 * 12 + 11 });
     });
 
+    it('counts a "Present" role as 1 month once its start month has arrived in UTC+14', () => {
+        // 2026-12-31T10:30Z is already 1 Jan 2027 in UTC+14, while UTC and NZDT (UTC+13) are still on 31 Dec 2026
+        const monthTurnInEarliestZone = new Date('2026-12-31T10:30:00Z');
+        expect(monthsInPeriod('Jan 2027 – Present', monthTurnInEarliestZone)).toBe(1);
+    });
+
     it('accepts hyphens, em dashes, full month names and "Sept"', () => {
         expect(monthsInPeriod('Jan 2020 - Feb 2020', now)).toBe(2);
         expect(monthsInPeriod('January 2020—March 2020', now)).toBe(3);
@@ -29,6 +35,7 @@ describe('parsePeriod', () => {
         ['an end before the start', 'Aug 2025 – Nov 2023'],
         ['a start after the current month', 'Jan 2027 – Present'],
         ['an unknown month', 'Foo 2020 – Mar 2021'],
+        ['an unknown end month', 'Mar 2021 – Foo 2021'],
         ['a misspelt month', 'Marc 2020 – Mar 2021'],
         ['three parts', 'Jan 2020 – Feb 2020 – Mar 2020'],
         ['an empty string', ''],
@@ -68,6 +75,7 @@ describe('totalMonths', () => {
 
 describe('formatDuration', () => {
     it.each([
+        [0, '0 mos', '0 months'],
         [1, '1 mo', '1 month'],
         [3, '3 mos', '3 months'],
         [12, '1 yr', '1 year'],

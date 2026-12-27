@@ -173,7 +173,7 @@ describe('WorkExperience Component', () => {
         const multiRoleData: Job[] = [
             { company: 'Acme Corp', role: 'Senior Engineer', period: '2025 – Present', details: ['Led platform'] },
             { company: '', role: 'Software Engineer', period: '2023 – 2025', details: ['Built APIs'] },
-            { company: '', role: 'Graduate Engineer', period: '2022 – 2023', details: ['Wrote tests'] },
+            { company: '   ', role: 'Graduate Engineer', period: '2022 – 2023', details: ['Wrote tests'] },
             { company: 'Beta Ltd', role: 'Intern', period: '2021', details: ['Prototyped UI'] },
         ];
         render(<WorkExperience data={multiRoleData} />);
@@ -253,7 +253,7 @@ describe('WorkExperience Component', () => {
             const current = getPeriod('Sep 2025 – Present');
             expect(current).toHaveTextContent('Sep 2025 – Present · 1 yr 4 mos, 1 year 4 months');
             expect(within(current).getByText('· 1 yr 4 mos')).toHaveAttribute('aria-hidden', 'true');
-            expect(within(current).getByText(', 1 year 4 months')).toHaveClass('sr-only');
+            expect(within(current).getByText(', 1 year 4 months')).toHaveClass('sr-only', 'select-none');
 
             expect(getPeriod('Nov 2023 – Aug 2025')).toHaveTextContent('· 1 yr 10 mos');
             expect(getPeriod('Jul 2022 – Sep 2022')).toHaveTextContent('· 3 mos');
@@ -266,7 +266,10 @@ describe('WorkExperience Component', () => {
             // Nov 2023 to Dec 2026
             const total = within(fosterMoore.parentElement!).getByText('3 yrs 2 mos in total');
             expect(total).toHaveAttribute('aria-hidden', 'true');
-            expect(within(fosterMoore.parentElement!).getByText('3 years 2 months in total')).toHaveClass('sr-only');
+            expect(within(fosterMoore.parentElement!).getByText('3 years 2 months in total')).toHaveClass(
+                'sr-only',
+                'select-none'
+            );
 
             expect(within(doorknock.parentElement!).queryByText(/in total/)).not.toBeInTheDocument();
         });

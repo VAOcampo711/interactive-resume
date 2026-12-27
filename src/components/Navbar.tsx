@@ -48,6 +48,7 @@ export default function Navbar({ name, actions }: Readonly<NavbarProps>) {
     const [activeSection, setActiveSection] = useState<SectionId>("introduction");
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const navRef = useRef<HTMLElement>(null);
+    const menuToggleRef = useRef<HTMLButtonElement>(null);
     // True while scrolling to a clicked section, so the scroll spy doesn't override the highlight
     const isNavigatingRef = useRef(false);
     const navigationTimerRef = useRef<number | undefined>(undefined);
@@ -133,6 +134,7 @@ export default function Navbar({ name, actions }: Readonly<NavbarProps>) {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 setIsMobileMenuOpen(false);
+                menuToggleRef.current?.focus();
             }
         };
 
@@ -195,6 +197,7 @@ export default function Navbar({ name, actions }: Readonly<NavbarProps>) {
                         {actions}
 
                         <button
+                            ref={menuToggleRef}
                             type="button"
                             onClick={() => setIsMobileMenuOpen((open) => !open)}
                             className="md:hidden p-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"

@@ -53,6 +53,9 @@ describe('resume.json content', () => {
 
     it('starts work experience with a company (blank companies continue the one above)', () => {
         expect(isFilled(data.workExperience[0].company)).toBe(true);
+        data.workExperience.forEach(job => {
+            expect(job.company, `untrimmed company for ${job.role}`).toBe(job.company.trim());
+        });
     });
 
     it('has a role, period and filled-in details for every job', () => {
