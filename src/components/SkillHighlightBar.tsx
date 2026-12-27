@@ -16,7 +16,7 @@ type SkillHighlightBarProps = {
 
 // Floating bar shown while a skill is highlighted, with buttons to step through the matches and to clear.
 // The status element stays mounted when nothing is selected so screen readers announce each change.
-export default function SkillHighlightBar({ skill, matchCount, onClear }: SkillHighlightBarProps) {
+export default function SkillHighlightBar({ skill, matchCount, onClear }: Readonly<SkillHighlightBarProps>) {
     // Which match "Next" goes to, restarting from the first whenever the skill changes or is cleared
     const nextIndexRef = useRef(0);
 
@@ -43,7 +43,10 @@ export default function SkillHighlightBar({ skill, matchCount, onClear }: SkillH
                         : 'pointer-events-auto flex items-center gap-1 sm:gap-2 max-w-full rounded-full pl-4 pr-1.5 py-1.5 shadow-lg text-sm bg-gray-900 text-white dark:bg-white dark:text-gray-900'
                 }
             >
-                <p role="status" className={skill === null ? 'sr-only' : 'min-w-0 truncate'}>
+                <p // NOSONAR: role="status" is valid here, and <output> is meant for calculated results
+                    role="status"
+                    className={skill === null ? 'sr-only' : 'min-w-0 truncate'}
+                >
                     {skill !== null && (
                         <>
                             Highlighting <strong>{skill}</strong> in {matchCount} {matchCount === 1 ? 'place' : 'places'}

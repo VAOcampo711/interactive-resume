@@ -6,7 +6,7 @@
  */
 @custom-variant dark {
   @media screen {
-    &:where(.dark, .dark *) {
+    &:where(.dark, .dark *) { /* NOSONAR: Tailwind fills in what & refers to */
       @slot;
     }
   }

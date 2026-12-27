@@ -7,7 +7,7 @@ export const HEAD_PLACEHOLDER = '<!-- resume-head -->';
 export const OG_IMAGE = { file: 'og-image.png', width: 1200, height: 630 } as const;
 
 const escapeHtml = (value: string) =>
-    value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 const withTrailingSlash = (url: string) => (url.endsWith('/') ? url : `${url}/`);
 
@@ -39,7 +39,7 @@ export function renderHeadTags(resume: Resume): string {
     const meta = (attribute: 'name' | 'property', key: string, content: string | number) =>
         `<meta ${attribute}="${key}" content="${escapeHtml(String(content))}" />`;
     // Escaping "<" keeps a "</script>" inside the data from ending the script element
-    const jsonLd = JSON.stringify(personSchema(resume)).replace(/</g, '\\u003c');
+    const jsonLd = JSON.stringify(personSchema(resume)).replaceAll('<', String.raw`\u003c`);
 
     return [
         `<title>${escapeHtml(title)}</title>`,

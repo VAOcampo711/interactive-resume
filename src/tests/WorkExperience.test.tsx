@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import WorkExperience from '../components/WorkExperience';
 import type { Job } from '../types/resume';
 
@@ -125,7 +125,7 @@ describe('WorkExperience Component', () => {
 
         // Individual job entries have blue left-border styling
         const jobCards = container.querySelectorAll('.border-l-4');
-        expect(jobCards.length).toBe(3);
+        expect(jobCards).toHaveLength(3);
         jobCards.forEach(card => {
             expect(card).toHaveClass('border-l-4', 'border-blue-600');
         });
@@ -173,7 +173,7 @@ describe('WorkExperience Component', () => {
         const multiRoleData: Job[] = [
             { company: 'Acme Corp', role: 'Senior Engineer', period: '2025 – Present', details: ['Led platform'] },
             { company: '', role: 'Software Engineer', period: '2023 – 2025', details: ['Built APIs'] },
-            { company: '', role: 'Graduate Engineer', period: '2022 – 2023', details: ['Wrote tests'] },
+            { company: '   ', role: 'Graduate Engineer', period: '2022 – 2023', details: ['Wrote tests'] },
             { company: 'Beta Ltd', role: 'Intern', period: '2021', details: ['Prototyped UI'] },
         ];
         render(<WorkExperience data={multiRoleData} />);
@@ -233,6 +233,59 @@ describe('WorkExperience Component', () => {
         expect(container.querySelector('section#work')).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 4, name: 'Contractor' })).toBeInTheDocument();
         expect(container.querySelectorAll('li')).toHaveLength(0);
+    });
+
+    describe('durations', () => {
+        // "Present" is worked out from today's date, so fix it at 27 Dec 2026
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            vi.setSystemTime(new Date(2026, 11, 27));
+        });
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        const getPeriod = (period: string) => screen.getByText(period);
+
+        it('shows how long each role lasted, with the full words for screen readers', () => {
+            render(<WorkExperience data={mockWorkExperienceData} />);
+
+            const current = getPeriod('Sep 2025 – Present');
+            expect(current).toHaveTextContent('Sep 2025 – Present · 1 yr 4 mos, 1 year 4 months');
+            expect(within(current).getByText('· 1 yr 4 mos')).toHaveAttribute('aria-hidden', 'true');
+            expect(within(current).getByText(', 1 year 4 months')).toHaveClass('sr-only', 'select-none');
+
+            expect(getPeriod('Nov 2023 – Aug 2025')).toHaveTextContent('· 1 yr 10 mos');
+            expect(getPeriod('Jul 2022 – Sep 2022')).toHaveTextContent('· 3 mos');
+        });
+
+        it('shows the total time at a company with several roles, and none for a single role', () => {
+            render(<WorkExperience data={mockWorkExperienceData} />);
+
+            const [fosterMoore, doorknock] = screen.getAllByRole('heading', { level: 3 });
+            // Nov 2023 to Dec 2026
+            const total = within(fosterMoore.parentElement!).getByText('3 yrs 2 mos in total');
+            expect(total).toHaveAttribute('aria-hidden', 'true');
+            expect(within(fosterMoore.parentElement!).getByText('3 years 2 months in total')).toHaveClass(
+                'sr-only',
+                'select-none'
+            );
+
+            expect(within(doorknock.parentElement!).queryByText(/in total/)).not.toBeInTheDocument();
+        });
+
+        it('leaves the duration out when a period cannot be read', () => {
+            const data: Job[] = [
+                { company: 'Acme Corp', role: 'Engineer', period: '2024 – Present', details: ['Built APIs'] },
+                { company: '', role: 'Graduate', period: 'Jan 2023 – Dec 2023', details: ['Wrote tests'] },
+            ];
+            render(<WorkExperience data={data} />);
+
+            expect(getPeriod('2024 – Present')).toHaveTextContent(/^2024 – Present$/);
+            expect(getPeriod('Jan 2023 – Dec 2023')).toHaveTextContent('· 1 yr');
+            // One unreadable period would make the company total wrong, so it isn't shown
+            expect(screen.queryByText(/in total/)).not.toBeInTheDocument();
+        });
     });
 
     describe('skill highlighting', () => {

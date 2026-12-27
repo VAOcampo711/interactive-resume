@@ -5,6 +5,7 @@ import type { Resume } from '../types/resume';
 import indexHtml from '../../index.html?raw';
 import { injectHeadTags } from '../lib/seo';
 import { THEME_STORAGE_KEY } from '../hooks/useTheme';
+import { monthsInPeriod } from '../lib/duration';
 
 // Checks the real content in resume.json — component tests use their own fixtures
 const data: Resume = resume;
@@ -52,6 +53,9 @@ describe('resume.json content', () => {
 
     it('starts work experience with a company (blank companies continue the one above)', () => {
         expect(isFilled(data.workExperience[0].company)).toBe(true);
+        data.workExperience.forEach(job => {
+            expect(job.company, `untrimmed company for ${job.role}`).toBe(job.company.trim());
+        });
     });
 
     it('has a role, period and filled-in details for every job', () => {
@@ -60,6 +64,12 @@ describe('resume.json content', () => {
             expect(isFilled(job.period), `period missing for ${job.role}`).toBe(true);
             expect(job.details.length, `no details for ${job.role}`).toBeGreaterThan(0);
             job.details.forEach(detail => expect(isFilled(detail), `blank detail in ${job.role}`).toBe(true));
+        });
+    });
+
+    it('writes every work period so its duration can be shown ("Sep 2025 – Present" or "Nov 2023 – Aug 2025")', () => {
+        data.workExperience.forEach(job => {
+            expect(monthsInPeriod(job.period, new Date()), `can't read the period of ${job.role}: "${job.period}"`).not.toBeNull();
         });
     });
 

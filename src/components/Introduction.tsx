@@ -6,7 +6,7 @@ import { trackCvDownload } from '../lib/analytics';
 const buttonClassName =
     "inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 rounded-xl font-medium transition-colors";
 
-export default function Introduction({ data }: { data: Intro }) {
+export default function Introduction({ data }: Readonly<{ data: Intro }>) {
     return (
         <section id="introduction" className="w-full py-16 sm:py-20 bg-gray-50 dark:bg-gray-800">
             <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 text-center">

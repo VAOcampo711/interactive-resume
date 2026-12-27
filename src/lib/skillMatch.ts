@@ -2,12 +2,12 @@ import type { Job, Project } from '../types/resume';
 
 export type TextPart = { text: string; isMatch: boolean };
 
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 // Case-insensitive, whole words only: a letter, digit or underscore on either side means the skill
 // is part of a longer word, so "Java" doesn't match "JavaScript" and "SQL" doesn't match "NoSQL".
 // Lookarounds rather than \b so skills that start or end with punctuation (C++, .NET) still match.
-const skillPattern = (skill: string) => new RegExp(`(?<!\\w)${escapeRegExp(skill)}(?!\\w)`, 'gi');
+const skillPattern = (skill: string) => new RegExp(String.raw`(?<!\w)${escapeRegExp(skill)}(?!\w)`, 'gi');
 
 export const mentionsSkill = (text: string, skill: string) =>
     skill.trim().length > 0 && skillPattern(skill).test(text);

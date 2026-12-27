@@ -1,26 +1,25 @@
 {
   "site": {
     "url": "https://interactive-resume-jade.vercel.app/",
-    "description": "Software developer working on government registry platforms with Java, Groovy, MongoDB, React and TypeScript."
+    "description": "Software developer working on government registry platforms with Java, MongoDB, SQL, React and TypeScript."
   },
   "introduction": {
     "name": "Vince Ocampo",
     "headline": "Software Developer",
-    "summary": "Software developer working on government registry platforms, with experience across the full delivery lifecycle, from developing new services and running major platform upgrades to release coordination and production support. Skilled in Java and Groovy development, resolving live data issues using MongoDB aggregation scripting and maintaining automated test suites with Cucumber/Gherkin, alongside building full-stack web applications with React, TypeScript and Node-based tooling. Comfortable owning release cycles end-to-end in Agile teams, from UAT through production go-live, with a collaborative, detail-driven approach to problem-solving."
+    "summary": "Software developer with nearly four years' experience on government registry platforms, working across the full delivery lifecycle from building backend services and running major platform upgrades to automated releases and client-facing production support. Works mainly in Java, MongoDB and SQL (PostgreSQL and Oracle), with full-stack web experience in JavaScript/TypeScript and React. Uses Cucumber/Gherkin for automated testing, Jenkins for CI/CD and Claude Code for AI-assisted development, with AI output checked through code review and testing. Reviews teammates' pull requests and fixes live data safely with dry runs and rollback steps. Comfortable owning release cycles end-to-end in Agile teams, from UAT through production go-live."
   },
   "workExperience": [
     {
       "company": "Foster Moore - The registry people®",
-      "role": "Software Configuration Developer",
+      "role": "Software Developer",
       "period": "Sep 2025 – Present",
       "details": [
-        "Troubleshoot production issues and coordinate triage of bugs and support tickets for live business registers as part of Global Support Services",
-        "Build monthly release packages for UAT and production. Ensure automated tests pass in Jenkins before deployment and provide standby support during production go-live",
-        "Manage environment configuration for services such as Redis, Elasticsearch, MongoDB and RabbitMQ",
-        "Write JavaScript data-fix scripts using MongoDB aggregation pipelines to resolve production data issues, with dry runs, backups and rollback steps. Help standardise the team's data-fix process by creating reusable script templates",
         "Carry out major platform upgrades, merging core platform changes into project code and fixing the tests that break",
+        "Maintain live registers on both the company's current platform and its legacy predecessor. Pick up new codebases quickly to deliver features and urgent production fixes",
+        "Triage bugs and support tickets for live registers and turn client issues around quickly. Join client calls to work through problems directly with client teams",
+        "Write data fixes for live registers: MongoDB aggregation scripts with dry runs, backups and rollback steps, plus SQL on PostgreSQL and Oracle. Built reusable templates that standardise the team's fixes",
         "Review teammates' pull requests for correctness, test coverage and consistency with project standards",
-        "Pick up new codebases quickly, delivering features and urgent production fixes across multiple live systems"
+        "Build monthly release packages and manage environment configuration for Redis, Elasticsearch, MongoDB and RabbitMQ. Ensure automated tests pass in Jenkins and provide standby support during go-live"
       ]
     },
     {
@@ -30,9 +29,9 @@
       "details": [
         "Took on greater ownership of the national registry rebuild through to go-live, then moved with it into production support",
         "Built registry services including registration, corrections, renewals, beneficial ownership and restoration, with the rules, forms, data models, certificates and notifications behind them",
-        "Expanded automated test coverage with Cucumber/Gherkin scenarios and seed data generators, reworked the test structure and fixed intermittently failing tests",
-        "Began performing MongoDB data fixes in UAT using JavaScript, laying the groundwork for the standardised data-fix process introduced in the current role",
-        "Documented spec requirements based on client feedback, translating them into actionable work for the development team"
+        "Improved test reliability by expanding Cucumber/Gherkin coverage with new scenarios and seed data generators, reworking the test structure and fixing intermittently failing tests",
+        "Ran MongoDB data fixes in UAT with JavaScript, which later became the basis for the team's standard data-fix process",
+        "Wrote up spec requirements from client feedback and broke them down into tasks for the development team"
       ]
     },
     {
@@ -40,8 +39,8 @@
       "role": "Graduate Software Developer",
       "period": "Mar 2023 – Oct 2023",
       "details": [
-        "Joined the Consulting team, helping build new business registers for clients using Verne, the company's registry programming language based on Java and Groovy",
-        "Began contributing to modernising a national registry from a legacy system onto the company's platform",
+        "Helped build new business registers for clients on Verne, the company's JVM-based platform built on Java and Groovy",
+        "Worked on moving a national registry from a legacy system onto the company's platform",
         "Delivered early registry features such as registration form changes and access permission rules",
         "Wrote automated tests using the company's Cucumber/Gherkin-based testing framework, alongside some manual testing"
       ]
@@ -51,7 +50,7 @@
       "role": "Intern Software Developer",
       "period": "Jul 2022 – Sep 2022",
       "details": [
-        "Assisted in building an MVP to validate the company's product concept, working with other devs and UX designers to convert designs into working website features",
+        "Helped build an MVP to validate the product concept, working with developers and UX designers to turn designs into working features",
         "Built front-end features in React, Gatsby and Tailwind with GraphQL and Firestore",
         "Practiced Agile delivery via daily stand-ups, Kanban boards, Jira and Bitbucket"
       ]
@@ -77,23 +76,23 @@
   "skills": [
     {
       "category": "Back-End",
-      "skills": ["Java", "Groovy", "Spring Boot", "Python", "Node.js", "Maven"]
+      "skills": ["Java", "Spring Boot", "Python", "Node.js", "Groovy", "Maven"]
     },
     {
       "category": "Front-End",
-      "skills": ["React", "TypeScript", "JavaScript", "HTML", "CSS", "Tailwind"]
+      "skills": ["TypeScript", "React", "JavaScript", "HTML", "CSS", "Tailwind"]
     },
     {
       "category": "Databases",
-      "skills": ["MongoDB", "SQL", "GraphQL", "NoSQL", "Firestore"]
+      "skills": ["MongoDB", "PostgreSQL", "Oracle", "SQL", "GraphQL", "NoSQL", "Firestore"]
     },
     {
       "category": "Testing & CI/CD",
-      "skills": ["Cucumber", "Gherkin", "Unit/Integration Testing (Groovy, Python, Node.js)", "Jenkins", "GitHub Actions"]
+      "skills": ["Unit/Integration Testing (Groovy, Python, Node.js)", "Cucumber", "Gherkin", "Jenkins", "GitHub Actions", "Docker"]
     },
     {
       "category": "Tools & Version Control",
-      "skills": ["Git", "GitHub", "Docker", "Jira", "Bitbucket", "GitLab", "Claude Code"]
+      "skills": ["Git", "GitHub", "Jira", "Bitbucket", "GitLab", "Claude Code"]
     },
     {
       "category": "Ways of Working",
@@ -106,6 +105,18 @@
       "description": "The site you're on: a React and TypeScript resume driven by one JSON file that's type-checked at build time and validated by tests. The page title, link previews and search-engine data are generated from the same file. CI runs linting, tests with a 95% coverage gate, a dependency audit and the build on every push, and Vercel deploys from master.",
       "tech": ["React", "TypeScript", "Tailwind", "Vite", "Vitest", "GitHub Actions"],
       "github": "https://github.com/VAOcampo711/interactive-resume"
+    },
+    {
+      "title": "Log Analyser",
+      "description": "A Java 25 command-line tool that reads request logs and reports the error rate, the slowest endpoints and traffic by hour. Several files are read in parallel on virtual threads, which cuts four million-line files from 3.6 to 2.4 seconds. Unit tested with JUnit, and CI builds and tests it on every push.",
+      "tech": ["Java", "Maven", "picocli", "JUnit", "GitHub Actions"],
+      "github": "https://github.com/VAOcampo711/log-analyser"
+    },
+    {
+      "title": "Stock Analysis",
+      "description": "A Python command-line tool that downloads a stock's price history from Yahoo Finance and charts its moving averages, Bollinger Bands, RSI and MACD. It can also show how several stocks' daily returns correlate as a heatmap, and draw an interactive candlestick chart in the browser.",
+      "tech": ["Python", "pandas", "Matplotlib", "seaborn", "Plotly"],
+      "github": "https://github.com/VAOcampo711/stock-analysis"
     }
   ],
   "contact": {

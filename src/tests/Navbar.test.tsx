@@ -147,18 +147,21 @@ describe('Navbar Component', () => {
         expect(getMobilePanel()).not.toBeInTheDocument();
     });
 
-    it('closes mobile menu when Escape is pressed and ignores other keys', () => {
+    it('closes mobile menu and returns focus to the toggle button when Escape is pressed, ignoring other keys', () => {
         const { container } = render(<Navbar name="Vince Ocampo" />);
         const getMobilePanel = () => container.querySelector('#mobile-nav-menu');
+        const toggleButton = screen.getByRole('button', { name: /toggle navigation menu/i });
 
-        fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+        fireEvent.click(toggleButton);
         expect(getMobilePanel()).toBeInTheDocument();
+        getMobilePanel()!.querySelector('button')!.focus();
 
         fireEvent.keyDown(document, { key: 'Enter' });
         expect(getMobilePanel()).toBeInTheDocument();
 
         fireEvent.keyDown(document, { key: 'Escape' });
         expect(getMobilePanel()).not.toBeInTheDocument();
+        expect(toggleButton).toHaveFocus();
     });
 
     it('closes mobile menu and restores body scroll when widened past the md breakpoint', () => {

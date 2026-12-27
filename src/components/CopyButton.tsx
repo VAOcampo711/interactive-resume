@@ -12,7 +12,7 @@ const statusText: Record<CopyState, string> = {
 };
 
 // Copies a value to the clipboard. `label` names what's copied, as in "Copy email address".
-export default function CopyButton({ value, label }: { value: string; label: string }) {
+export default function CopyButton({ value, label }: Readonly<{ value: string; label: string }>) {
     const [state, setState] = useState<CopyState>('idle');
     const timerRef = useRef<number | undefined>(undefined);
 
@@ -32,7 +32,10 @@ export default function CopyButton({ value, label }: { value: string; label: str
 
     return (
         <div className="flex shrink-0 items-center gap-1 print:hidden">
-            <span role="status" className="text-xs font-medium text-gray-600 dark:text-gray-300">
+            <span // NOSONAR: role="status" is valid here, and <output> is meant for calculated results
+                role="status"
+                className="text-xs font-medium text-gray-600 dark:text-gray-300"
+            >
                 {statusText[state]}
             </span>
             <button

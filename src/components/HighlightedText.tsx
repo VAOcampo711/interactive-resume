@@ -8,7 +8,10 @@ export default function HighlightedText({ text, skill }: { text: string; skill: 
     }
     return splitBySkill(text, skill).map((part, index) =>
         part.isMatch ? (
-            <mark key={index} className={MARK_CLASS}>
+            <mark
+                key={index} // NOSONAR: the parts have no state or ID, and their order only changes with the text
+                className={MARK_CLASS}
+            >
                 {part.text}
             </mark>
         ) : (

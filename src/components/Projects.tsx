@@ -1,6 +1,6 @@
 import type { Project } from "../types/resume";
 import { mentionsSkill, projectUsesSkill } from "../lib/skillMatch";
-import { DIMMED_CLASS, MARK_CLASS } from "../lib/highlightStyles";
+import { DIMMED_CLASS, MARK_TAG_CLASS } from "../lib/highlightStyles";
 import HighlightedText from "./HighlightedText";
 
 type ProjectsProps = {
@@ -12,7 +12,7 @@ type ProjectsProps = {
 const linkClassName =
     "print-url text-sm sm:text-base text-blue-600 dark:text-blue-400 inline-block hover:underline";
 
-export default function Projects({ data, highlight = null }: ProjectsProps) {
+export default function Projects({ data, highlight = null }: Readonly<ProjectsProps>) {
     return (
         <section id="projects" className="py-8 sm:py-12 bg-gray-50 dark:bg-gray-800">
             <div className="w-full max-w-5xl mx-auto px-4 sm:px-6">
@@ -24,7 +24,12 @@ export default function Projects({ data, highlight = null }: ProjectsProps) {
                     {data.map((p) => {
                         const matchedSkill = highlight !== null && projectUsesSkill(p, highlight) ? highlight : null;
                         const isMatch = matchedSkill !== null;
-                        const highlightClassName = highlight === null ? '' : isMatch ? 'ring-2 ring-blue-500' : DIMMED_CLASS;
+                        let highlightClassName = '';
+                        if (isMatch) {
+                            highlightClassName = 'ring-2 ring-blue-500';
+                        } else if (highlight !== null) {
+                            highlightClassName = DIMMED_CLASS;
+                        }
                         return (
                             <div
                                 key={p.title}
@@ -52,7 +57,7 @@ export default function Projects({ data, highlight = null }: ProjectsProps) {
                                                 key={tech}
                                                 className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
                                                     matchedSkill !== null && mentionsSkill(tech, matchedSkill)
-                                                        ? MARK_CLASS
+                                                        ? MARK_TAG_CLASS
                                                         : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
                                                 }`}
                                             >
@@ -66,13 +71,13 @@ export default function Projects({ data, highlight = null }: ProjectsProps) {
                                         {p.demo && (
                                             <a href={p.demo} target="_blank" rel="noopener noreferrer" className={linkClassName}>
                                                 Live site
-                                                <span className="sr-only">: {p.title}</span>
+                                                <span className="sr-only">: {p.title}</span>{/* NOSONAR: no space wanted before the colon */}
                                             </a>
                                         )}
                                         {p.github && (
                                             <a href={p.github} target="_blank" rel="noopener noreferrer" className={linkClassName}>
                                                 View on GitHub
-                                                <span className="sr-only">: {p.title}</span>
+                                                <span className="sr-only">: {p.title}</span>{/* NOSONAR: no space wanted before the colon */}
                                             </a>
                                         )}
                                     </div>

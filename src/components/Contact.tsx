@@ -16,7 +16,7 @@ type ContactMethod = {
 // "https://www.linkedin.com/in/jane/" -> "linkedin.com/in/jane"
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
-export default function Contact({ data }: { data: ContactInfo }) {
+export default function Contact({ data }: Readonly<{ data: ContactInfo }>) {
     const mobile = data.mobile.trim();
     const methods: ContactMethod[] = [
         { label: 'Email', value: data.email, href: `mailto:${data.email}`, icon: Mail, copyLabel: 'email address' },

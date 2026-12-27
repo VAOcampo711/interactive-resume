@@ -5,6 +5,7 @@ A modern, responsive resume website built with React, TypeScript, and Tailwind C
 ## Features
 
 - **Skill Highlighter** - Select a skill to highlight the work experience and projects that mention it, then step through the matches. The URL (`?skill=React`) shares that view
+- **Role Durations** - Each role shows how long it lasted, and companies with several roles show the total, worked out from the dates so they never go out of date
 - **Responsive Design** - Mobile-first layout that scales across mobile, tablet, and desktop
 - **Dark Mode** - Follows your system's light/dark setting, with a toggle that remembers your choice
 - **Smooth Navigation** - Sticky navbar with smooth scrolling and highlighting of the section you're viewing
@@ -137,7 +138,7 @@ Edit the `src/data/resume.json` file to customize with your information:
     {
       "company": "Company Name",
       "role": "Your Role",
-      "period": "Start Date – End Date",
+      "period": "Sep 2025 – Present",
       "details": ["Achievement 1", "Achievement 2"]
     }
   ],
@@ -176,13 +177,14 @@ Edit the `src/data/resume.json` file to customize with your information:
 A few things to know when editing it:
 
 - **Multiple roles at one company**: leave `company` as `""` on the roles that follow. They are grouped under the company of the role above, so the first entry must have a company.
+- **Work periods** are written as `"Sep 2025 – Present"` or `"Nov 2023 – Aug 2025"`. The length of each role ("1 yr 4 mos", counting the first and last month) and the total at each company are worked out from them, and "Present" counts up to the current month.
 - **Education** entries are grouped by `institution` automatically.
 - **`github`** is optional on projects and contact. **`tech`**, **`demo`** and **`image`** are optional on projects; `image` is a path to a file in `public/`.
 - **Skill highlighter**: a skill can be selected when it's mentioned, as a whole word, in a work bullet, a project description or a project's `tech` list. Other skills show as plain badges. To make one selectable, mention it in a bullet or add it to a project's `tech`.
 - **`site.description`** plus your name has to fit in 160 characters, which is roughly where search engines cut descriptions off.
 - **Checked automatically**:
   - `npm run build` fails if a field is misspelled, missing or the wrong type.
-  - `src/tests/resumeData.test.ts` fails on blank values, invalid links or email, duplicate entries, and project images that don't exist.
+  - `src/tests/resumeData.test.ts` fails on blank values, invalid links or email, duplicate entries, work periods it can't read, and project images that don't exist.
 
 ### Add Resume Files
 

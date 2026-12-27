@@ -219,7 +219,8 @@ describe('Projects Component', () => {
             expect(portfolio).toHaveAttribute('data-skill-match', 'true');
             expect(portfolio).toHaveClass('ring-2');
             expect(Array.from(portfolio.querySelectorAll('mark')).map(mark => mark.textContent)).toEqual(['React']);
-            expect(within(portfolio).getByText('React', { selector: 'li' })).toHaveClass('bg-yellow-200');
+            // Printed as a normal grey tag
+            expect(within(portfolio).getByText('React', { selector: 'li' })).toHaveClass('bg-yellow-200', 'print:bg-gray-100');
             expect(within(portfolio).getByText('GitHub Actions', { selector: 'li' })).not.toHaveClass('bg-yellow-200');
 
             const scripts = getCard('Scripts');
