@@ -106,6 +106,18 @@
       "description": "The site you're on: a React and TypeScript resume driven by one JSON file that's type-checked at build time and validated by tests. The page title, link previews and search-engine data are generated from the same file. CI runs linting, tests with a 95% coverage gate, a dependency audit and the build on every push, and Vercel deploys from master.",
       "tech": ["React", "TypeScript", "Tailwind", "Vite", "Vitest", "GitHub Actions"],
       "github": "https://github.com/VAOcampo711/interactive-resume"
+    },
+    {
+      "title": "Log Analyser",
+      "description": "A Java 25 command-line tool that reads request logs and reports the error rate, the slowest endpoints and traffic by hour. Several files are read in parallel on virtual threads, which cuts four million-line files from 3.6 to 2.4 seconds. Unit tested with JUnit, and CI builds and tests it on every push.",
+      "tech": ["Java", "Maven", "picocli", "JUnit", "GitHub Actions"],
+      "github": "https://github.com/VAOcampo711/log-analyser"
+    },
+    {
+      "title": "Stock Analysis",
+      "description": "A Python command-line tool that downloads a stock's price history from Yahoo Finance and charts its moving averages, Bollinger Bands, RSI and MACD. It can also show how several stocks' daily returns correlate as a heatmap, and draw an interactive candlestick chart in the browser.",
+      "tech": ["Python", "pandas", "Matplotlib", "seaborn", "Plotly"],
+      "github": "https://github.com/VAOcampo711/stock-analysis"
     }
   ],
   "contact": {

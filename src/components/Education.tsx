@@ -1,6 +1,6 @@
 import type { EducationEntry } from "../types/resume";
 
-export default function Education({ data }: { data: EducationEntry[] }) {
+export default function Education({ data }: Readonly<{ data: EducationEntry[] }>) {
     // Group education by institution
     const groupedEducation: { institution: string; entries: EducationEntry[] }[] = [];
 

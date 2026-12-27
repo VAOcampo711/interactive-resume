@@ -23,7 +23,7 @@ const getActiveSection = (navbarHeight: number): SectionId | undefined => {
     const { scrollHeight } = document.documentElement;
     const isScrollable = scrollHeight > window.innerHeight;
     if (isScrollable && window.innerHeight + window.scrollY >= scrollHeight - 2) {
-        return sections[sections.length - 1];
+        return sections.at(-1);
     }
 
     const scrollPosition = window.scrollY + navbarHeight + 50; // Add some buffer
@@ -44,7 +44,7 @@ type NavbarProps = {
     actions?: ReactNode;
 };
 
-export default function Navbar({ name, actions }: NavbarProps) {
+export default function Navbar({ name, actions }: Readonly<NavbarProps>) {
     const [activeSection, setActiveSection] = useState<SectionId>("introduction");
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const navRef = useRef<HTMLElement>(null);

@@ -14,7 +14,7 @@ const selectableClassName = "hover:bg-blue-200 dark:hover:bg-blue-800 transition
 // A selection only matters on screen, so a printout shows the chip like the others
 const selectedClassName = "bg-blue-600 text-white dark:bg-blue-500 print:bg-blue-100 print:text-blue-700";
 
-export default function Skills({ data, selectedSkill = null, onSelectSkill, selectableSkills }: SkillsProps) {
+export default function Skills({ data, selectedSkill = null, onSelectSkill, selectableSkills }: Readonly<SkillsProps>) {
     const canSelect = (skill: string) => selectableSkills?.has(skill) === true;
     const hasSelectableSkills = onSelectSkill !== undefined && data.some((group) => group.skills.some(canSelect));
 
