@@ -2,6 +2,7 @@ import type { Job } from "../types/resume";
 import { mentionsSkill } from "../lib/skillMatch";
 import { DIMMED_CLASS } from "../lib/highlightStyles";
 import { formatDuration, monthsInPeriod, totalMonths } from "../lib/duration";
+import { groupJobsByCompany } from "../lib/jobs";
 import HighlightedText from "./HighlightedText";
 
 type WorkExperienceProps = {
@@ -11,27 +12,7 @@ type WorkExperienceProps = {
 };
 
 export default function WorkExperience({ data, highlight = null }: Readonly<WorkExperienceProps>) {
-    // Group jobs by company
-    const groupedJobs: { company: string; jobs: Job[] }[] = [];
-    let currentCompany = '';
-    let currentGroup: Job[] = [];
-
-    data.forEach((job) => {
-        const company = job.company.trim();
-        if (company && company !== currentCompany) {
-            if (currentGroup.length > 0) {
-                groupedJobs.push({ company: currentCompany, jobs: currentGroup });
-            }
-            currentCompany = company;
-            currentGroup = [job];
-        } else {
-            currentGroup.push(job);
-        }
-    });
-
-    if (currentGroup.length > 0) {
-        groupedJobs.push({ company: currentCompany, jobs: currentGroup });
-    }
+    const groupedJobs = groupJobsByCompany(data);
 
     // "Present" counts up to the visitor's current month
     const now = new Date();
