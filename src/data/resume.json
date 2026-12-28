@@ -6,7 +6,7 @@
   "introduction": {
     "name": "Vince Ocampo",
     "headline": "Software Developer",
-    "summary": "Software developer with nearly four years' experience on government registry platforms, working across the full delivery lifecycle from building backend services and running major platform upgrades to automated releases and client-facing production support. Works mainly in Java, MongoDB and SQL (PostgreSQL and Oracle), with full-stack web experience in JavaScript/TypeScript and React. Uses Cucumber/Gherkin for automated testing, Jenkins for CI/CD and Claude Code for AI-assisted development, with AI output checked through code review and testing. Reviews teammates' pull requests and fixes live data safely with dry runs and rollback steps. Comfortable owning release cycles end-to-end in Agile teams, from UAT through production go-live."
+    "summary": "Software developer with {experience} experience on government registry platforms, working across the full delivery lifecycle from building backend services and running major platform upgrades to automated releases and client-facing production support. Works mainly in Java, MongoDB and SQL (PostgreSQL and Oracle), with full-stack web experience in JavaScript/TypeScript and React. Uses Cucumber/Gherkin for automated testing, Jenkins for CI/CD and Claude Code for AI-assisted development, with AI output checked through code review and testing. Reviews teammates' pull requests and fixes live data safely with dry runs and rollback steps. Comfortable owning release cycles end-to-end in Agile teams, from UAT through production go-live."
   },
   "workExperience": [
     {
@@ -114,8 +114,8 @@
     },
     {
       "title": "Stock Analysis",
-      "description": "A Python command-line tool that downloads a stock's price history from Yahoo Finance and charts its moving averages, Bollinger Bands, RSI and MACD. It can also show how several stocks' daily returns correlate as a heatmap, and draw an interactive candlestick chart in the browser.",
-      "tech": ["Python", "pandas", "Matplotlib", "seaborn", "Plotly"],
+      "description": "A Python command-line tool that downloads a stock's price history from Yahoo Finance and charts its moving averages, Bollinger Bands, RSI and MACD. It can also show how several stocks' daily returns correlate as a heatmap, and draw an interactive candlestick chart in the browser. Failed downloads are retried, and unit tests cover the downloading, calculations and charts without needing a connection. CI runs them on every push.",
+      "tech": ["Python", "pandas", "Matplotlib", "seaborn", "Plotly", "GitHub Actions"],
       "github": "https://github.com/VAOcampo711/stock-analysis"
     }
   ],

@@ -18,6 +18,7 @@ React + TypeScript + Tailwind resume site built with Vite. See [README.md](READM
 - The skill highlighter only makes a skill clickable when it appears as a whole word in a work bullet, a project description or a project's `tech` (`src/lib/skillMatch.ts`). Matched elements carry `data-skill-match`, which `SkillHighlightBar` uses for its Next button.
 - `tsc` is TypeScript 7, installed under the alias `@typescript/native`. The `typescript` entry is an alias for TypeScript 6 (`@typescript/typescript6`) that only exists because typescript-eslint's peer range stops below 6.1. Don't `npm i -D typescript@latest`; once typescript-eslint supports TypeScript 7, replace both aliases with a plain `typescript` dependency.
 - Role and company durations are calculated from each job's `period` (`src/lib/duration.ts`), which must read as `Mon YYYY – Mon YYYY` or `Mon YYYY – Present`. A period in any other format just shows no duration, so `resumeData.test.ts` fails on one.
+- `{experience}` in `introduction.summary` is filled in on page load ("nearly four years'") by `src/lib/experience.ts`, from the same total Work Experience shows for the most recent company. The CV files spell the phrase out, so keep the placeholder when copying a new CV summary into `resume.json`.
 - The mobile menu closes on the backdrop's click, not on a document `mousedown`. Closing on mousedown removes the backdrop mid-tap and the click lands on the page underneath.
 
 ## Workflow

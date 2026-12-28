@@ -6,6 +6,7 @@ import indexHtml from '../../index.html?raw';
 import { injectHeadTags } from '../lib/seo';
 import { THEME_STORAGE_KEY } from '../hooks/useTheme';
 import { monthsInPeriod } from '../lib/duration';
+import { fillExperience } from '../lib/experience';
 
 // Checks the real content in resume.json — component tests use their own fixtures
 const data: Resume = resume;
@@ -34,6 +35,11 @@ describe('resume.json content', () => {
         expect(isFilled(data.introduction.name)).toBe(true);
         expect(isFilled(data.introduction.headline)).toBe(true);
         expect(isFilled(data.introduction.summary)).toBe(true);
+    });
+
+    it('leaves no unfilled placeholder in the summary, such as a misspelt {experience}', () => {
+        const summary = fillExperience(data.introduction.summary, data.workExperience, new Date());
+        expect(summary).not.toMatch(/[{}]/);
     });
 
     it('has the live site URL and a description short enough for search results', () => {

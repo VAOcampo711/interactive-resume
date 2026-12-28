@@ -2,6 +2,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import App from '../App';
 import resume from '../data/resume.json';
+import { fillExperience } from '../lib/experience';
 import { countSkillMentions } from '../lib/skillMatch';
 
 const skillsSection = () => document.getElementById('skills')!;
@@ -75,6 +76,14 @@ describe('App Component', () => {
             'href',
             `mailto:${resume.contact.email}`
         );
+    });
+
+    it('fills in the years of experience in the summary', () => {
+        render(<App />);
+
+        const summary = fillExperience(resume.introduction.summary, resume.workExperience, new Date());
+        expect(document.getElementById('introduction')).toHaveTextContent(summary);
+        expect(document.getElementById('introduction')).not.toHaveTextContent('{');
     });
 
     it('renders sections in the exact order linked by the navbar', () => {

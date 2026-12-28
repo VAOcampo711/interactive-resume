@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/react";
 import resume from "./data/resume.json";
 import type { Resume } from "./types/resume";
+import { fillExperience } from "./lib/experience";
 import { countSkillMentions } from "./lib/skillMatch";
 import { useSelectedSkill } from "./hooks/useSelectedSkill";
 
@@ -27,6 +28,11 @@ const selectableSkillList = [...selectableSkills];
 
 function App() {
     const [selectedSkill, setSelectedSkill] = useSelectedSkill(selectableSkillList);
+    // Worked out on the visitor's date rather than at build time, so it stays right between deploys
+    const introduction = {
+        ...data.introduction,
+        summary: fillExperience(data.introduction.summary, data.workExperience, new Date()),
+    };
 
     return (
         <div className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen">
@@ -38,7 +44,7 @@ function App() {
             </a>
             <Navbar name={data.introduction.name} actions={<ThemeToggle />} />
             <main id="main" tabIndex={-1} className="w-full focus:outline-none">
-                <Introduction data={data.introduction} />
+                <Introduction data={introduction} />
                 <WorkExperience data={data.workExperience} highlight={selectedSkill} />
                 <Education data={data.education} />
                 <Skills
